@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#080f16" />
+    <meta name="description" content="Your local workspace for conversation, code, images, video and voice." />
+    <title>SimoAI</title>
+    <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="voice.css" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="fonts/space-grotesk-variable.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="demo/demo.css"><script src="demo/results.js"></script><script src="demo/demo.js"></script></head>
+  <body>
+    <a class="skip-link" href="#messageInput">Skip to message</a>
+    <main class="app-shell">
+      <aside class="sidebar" aria-label="Conversations and settings">
+        <div class="sidebar-top">
+          <a class="brand-block" href="./" aria-label="SimoAI home">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 3 35 11.5v17L20 37 5 28.5v-17z" stroke="currentColor"/><path d="m20 10 9 5v10l-9 5-9-5V15z" stroke="currentColor"/><circle cx="20" cy="20" r="4" fill="currentColor"/></svg></span>
+            <span><strong>Simo<span class="brand-accent">AI</span></strong><span class="eyebrow">Personal intelligence</span></span>
+          </a>
+          <button class="new-chat-button" id="newChat" type="button"><i data-lucide="plus" aria-hidden="true"></i> New chat</button>
+        </div>
+
+        <section class="history-section" aria-label="Conversation history">
+          <div class="section-heading"><span>Your conversations</span><span id="historyCount">0</span></div>
+          <label class="history-search"><i data-lucide="search" aria-hidden="true"></i><input id="historySearch" type="search" placeholder="Search chats" autocomplete="off" /></label>
+          <nav class="conversation-list" id="conversationList" aria-label="Saved conversations"></nav>
+        </section>
+
+        <details class="settings-panel" open>
+          <summary><i data-lucide="settings-2" aria-hidden="true"></i> Assistant settings</summary>
+          <form class="settings" id="settingsForm">
+            <label>Provider
+              <select id="provider" name="provider">
+                <option value="demo">Demo mode</option>
+                <option value="ollama">Ollama local models</option>
+                <option value="openai">OpenAI-compatible API</option>
+              </select>
+            </label>
+            <details class="identity-settings"><summary>Identity &amp; personality</summary>
+              <label>Assistant name<input id="assistantName" name="assistantName" value="SimoAI" autocomplete="off" /></label>
+              <label>Personality<textarea id="personality" name="personality" rows="3">Helpful, clear, beginner-friendly, and encouraging.</textarea></label>
+            </details>
+            <label>Model for this chat
+              <select id="model" name="model">
+                <optgroup label="Automatic">
+                  <option value="auto">Auto · Qwen3 14B router</option>
+                </optgroup>
+                <optgroup label="Coding">
+                  <option value="qwen3-coder:30b">Qwen3-Coder 30B · coding</option>
+                </optgroup>
+                <optgroup label="Chat models">
+                  <option value="qwen3:14b">Qwen3 14B</option>
+                  <option value="qwen3:8b">Qwen3 8B</option>
+                  <option value="gemma4:12b">Gemma 4 12B · chat + vision</option>
+                    <option value="gemma3:12b">Gemma 3 12B · vision</option>
+                  <option value="llama3.1:8b">Llama 3.1 8B</option>
+                </optgroup>
+                <optgroup label="Image generation">
+                  <option value="z-image-turbo">Z-Image Turbo · fast images</option>
+                    <option value="qwen-image-2.1">Qwen-Image 2.1 · image generation</option>
+                  <option value="flux.1-schnell">FLUX.1 Schnell · image generation</option>
+                </optgroup>
+                <optgroup label="Video generation">
+                  <option value="ltx-2.3">LTX-2.3 Distilled · video + audio</option>
+                  <option value="wan2.2-i2v-14b">Wan 14B LightX2V · image to video</option>
+                  <option value="kandinsky-5-lite">Kandinsky 5 Lite · text to video</option>
+                  <option value="wan2.2-ti2v-5b">Wan 2.2 TI2V 5B · text/image to video</option>
+                </optgroup>
+              </select>
+            </label>
+          </form>
+          <div class="model-availability" id="modelAvailability" aria-live="polite"></div>
+        </details>
+
+        <div class="status-card" aria-live="polite">
+          <div class="status-heading"><span class="status-dot" id="statusDot"></span><strong id="statusLabel">Ready</strong></div>
+          <p id="statusHelp">Demo mode works without setup.</p>
+        </div>
+        <div class="sidebar-footer"><span class="footer-dot"></span><span>Your local workspace</span><span class="sidebar-version">S / AI</span></div>
+        <button class="quit-button" id="quitSimoAI" type="button" title="Stop SimoAI and free port 3000"><i data-lucide="power" aria-hidden="true"></i><span>Quit SimoAI</span></button>
+      </aside>
+
+      <section class="chat-panel" aria-label="Chat">
+        <div class="workspace-strip"><span><span class="signal-dot"></span> PERSONAL WORKSPACE <span class="strip-separator">/</span> SIMOAI</span><div><button id="motionToggle" type="button" aria-pressed="true" title="Toggle interface animations"><i data-lucide="orbit" aria-hidden="true"></i><span>Motion</span></button><time id="localClock" aria-label="Local time"></time></div></div>
+        <header class="chat-header">
+          <button class="icon-button sidebar-toggle" id="toggleSidebar" type="button" title="Conversations and models" aria-label="Conversations and models" aria-expanded="false"><i data-lucide="panel-left" aria-hidden="true"></i></button>
+          <div class="chat-heading">
+            <p class="eyebrow">Conversation <span id="titlePending" hidden>Naming…</span></p>
+            <h1 id="conversationTitle">New chat</h1>
+          </div>
+          <div class="header-actions">
+            <a class="companion-open-button" id="openStudio" href="studio.html" target="_blank" rel="noopener" title="Build websites and apps" aria-label="Build Studio"><i data-lucide="code-2" aria-hidden="true"></i><span>Studio</span></a>
+            <a class="companion-open-button" href="3d.html" target="_blank" rel="noopener" title="Dust and TRELLIS 3D models"><i data-lucide="box" aria-hidden="true"></i><span>3D</span></a>
+            <button class="companion-open-button" id="openMemory" type="button" title="Manage local memory" aria-label="Memory"><i data-lucide="brain" aria-hidden="true"></i><span>Memory</span></button>
+            <button class="companion-open-button" id="openCompanion" type="button" title="Open the Windows companion. Press Ctrl+Space to talk."><i data-lucide="picture-in-picture-2" aria-hidden="true"></i><span>Companion</span></button>
+            <button class="voice-open-button" id="openVoice" type="button" title="Talk to SimoAI"><i data-lucide="audio-lines" aria-hidden="true"></i><span>Voice</span></button>
+            <span class="provider-badge" id="providerBadge">Demo mode</span>
+            <button class="icon-button" id="exportChat" type="button" title="Export conversation" aria-label="Export conversation"><i data-lucide="download" aria-hidden="true"></i></button>
+            <button class="icon-button" id="renameChat" type="button" title="Rename conversation" aria-label="Rename conversation"><i data-lucide="pencil" aria-hidden="true"></i></button>
+            <button class="icon-button danger-action" id="deleteChat" type="button" title="Delete conversation" aria-label="Delete conversation"><i data-lucide="trash-2" aria-hidden="true"></i></button>
+          </div>
+        </header>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
+
+        <form class="composer" id="chatForm">
+          <details class="generation-options" id="generationOptions" hidden>
+            <summary><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Generation settings <span id="videoModeBadge"></span></summary>
+            <div class="generation-fields">
+              <label>Video preset<select id="videoQuality"><option value="fast">Fast</option><option value="balanced" selected>Balanced</option><option value="quality">Detail</option></select></label>
+              <label>Frame<select id="videoSize" aria-label="Video shape"><option value="source">Match reference</option><option value="832x480">Landscape</option><option value="480x832">Portrait</option><option value="832x832">Square</option></select></label>
+              <label>Length<select id="videoLength" aria-label="Video length"><option value="49" selected>2 seconds</option><option value="73">3 seconds</option><option value="121">5 seconds</option></select></label>
+              <label>Seed<input id="videoSeed" type="number" min="0" step="1" placeholder="Random" /></label>
+              <label class="checkbox-field"><input id="enhancePrompt" type="checkbox" /> Expand motion prompt</label>
+            </div>
+            <label class="negative-field">Negative prompt<input id="negativePrompt" placeholder="Default artifact reduction" /></label>
+          </details>
+          <div class="composer-box">
+            <div class="attachment-tray" id="attachmentTray" aria-live="polite"></div>
+            <textarea id="messageInput" rows="1" placeholder="Message SimoAI..." aria-label="Message SimoAI" autocomplete="off"></textarea>
+            <div class="composer-footer">
+              <div class="composer-hints">
+                <button class="attach-button" id="attachButton" type="button" title="Attach files, images, or PDFs"><i data-lucide="paperclip" aria-hidden="true"></i> Attach</button>
+                <button class="attach-button voice-mic-button" id="voiceMic" type="button" title="Start a voice conversation" aria-label="Start a voice conversation"><i data-lucide="mic" aria-hidden="true"></i></button>
+                <input id="fileInput" type="file" hidden multiple accept="image/*,.txt,.md,.json,.csv,.js,.ts,.html,.css,.pdf" />
+                <label class="image-size-control" id="imageSizeControl" hidden>Image size
+                  <select id="imageSize" aria-label="Generated image size">
+                    <option value="1024x1024">Square · 1024 × 1024</option>
+                    <option value="1216x832">Landscape · 1216 × 832</option>
+                    <option value="832x1216">Portrait · 832 × 1216</option>
+                  </select>
+                </label>
+                <span class="composer-model" id="composerModel">Auto</span>
+                <label class="web-control" id="webControl" title="Auto searches when needed. Always checks the web for written answers.">Web
+                  <select id="webMode" aria-label="Web access"><option value="off">Off</option><option value="auto" selected>Auto</option><option value="always">Always</option></select>
+                </label>
+              </div>
+              <button class="send-button stop-button" id="stopButton" type="button" hidden title="Stop this request"><i data-lucide="square" aria-hidden="true"></i> Stop</button>
+              <button class="send-button" id="sendButton" type="submit"><span id="sendLabel">Send</span><i data-lucide="arrow-up" aria-hidden="true"></i></button>
+            </div>
+          </div>
+          <div class="drop-hint" id="dropHint"><i data-lucide="files" aria-hidden="true"></i> Files, images, PDFs</div>
+        </form>
+      </section>
+      <button class="sidebar-backdrop" id="closeSidebar" type="button" aria-label="Close sidebar" hidden></button>
+    </main>
+
+    <template id="messageTemplate"><article class="message"><div class="message-role"></div><div class="message-content"></div></article></template>
+    <dialog class="voice-dialog" id="voiceDialog" aria-labelledby="voiceTitle">
+      <div class="voice-dialog-header">
+        <div><p class="voice-local-label"><span></span> On your device</p><h2 id="voiceTitle">Talk to SimoAI</h2></div>
+        <div class="voice-window-actions"><button class="icon-button" id="voicePopout" type="button" aria-label="Float companion" title="Float companion"><i data-lucide="picture-in-picture-2" aria-hidden="true"></i></button><button class="icon-button companion-only" id="companionCompact" type="button" aria-label="Compact companion" aria-pressed="false" title="Compact companion"><i data-lucide="minimize-2" aria-hidden="true"></i></button><button class="icon-button companion-settings-button" id="companionSettings" type="button" aria-label="Companion settings" aria-expanded="false" title="Companion settings"><i data-lucide="settings-2" aria-hidden="true"></i></button><button class="icon-button" id="voiceClose" type="button" aria-label="Close voice conversation"><i data-lucide="x" aria-hidden="true"></i></button></div>
+      </div>
+      <label class="companion-character-label">Character<select id="companionCharacter" aria-label="Companion character"></select></label>
+      <div class="voice-character-settings">
+      <div class="character-heading"><span>Choose who to talk to</span><button id="voiceAddProfile" type="button">+ New character</button></div>
+      <div class="character-picker" id="voiceProfiles" role="group" aria-label="Characters"></div>
+      <details class="character-editor" id="voiceProfileEditor">
+        <summary>Edit character</summary>
+        <label>Name<input id="voiceProfileName" maxlength="40" autocomplete="off" /></label>
+        <label>Personality<textarea id="voiceProfilePersonality" maxlength="1000" rows="3"></textarea></label>
+      </details>
+      <div class="voice-preferences">
+        <label>Language<select id="voiceLanguage"><option value="english">English</option><option value="french">Français</option></select></label>
+        <label>Voice<select id="voiceSpeaker"></select></label>
+        <label>Conversation model<select id="voiceChatModel"></select></label>
+        <label>Web access<select id="voiceWebMode"><option value="off">Off</option><option value="auto" selected>Auto</option><option value="always">Always</option></select></label>
+        <span class="voice-model-label" id="voiceModelLabel">Kokoro-82M</span>
+      </div>
+      </div>
+      <div class="voice-session-panel">
+      <div class="voice-visual" id="voiceVisual" data-state="idle">
+        <div class="voice-orbit" aria-hidden="true"></div>
+        <div class="voice-orb" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="voice-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="voice-state" role="status" aria-live="polite"><h3 id="voiceState">Ready when you are</h3><p id="voiceHint">Start a conversation and allow your microphone.</p></div>
+      <div class="voice-captions" id="voiceCaptions" aria-label="Live conversation"><p id="voiceUserCaption"></p><p id="voiceAnswerCaption"></p></div>
+      <div class="voice-error" id="voiceError" role="alert" hidden></div>
+      <div class="voice-call-controls">
+        <button class="voice-control" id="voiceMute" type="button" disabled aria-label="Mute microphone" aria-pressed="false"><i data-lucide="mic" aria-hidden="true"></i><span>Mute</span></button>
+        <button class="voice-start" id="voiceStart" type="button"><i data-lucide="audio-lines" aria-hidden="true"></i><span>Start talking</span></button>
+        <button class="voice-control" id="voiceInterrupt" type="button" disabled aria-label="Stop spoken reply"><i data-lucide="square" aria-hidden="true"></i><span>Interrupt</span></button>
+      </div>
+      <p class="voice-footnote" id="voiceFootnote">Speak naturally. You can interrupt at any time.</p>
+      </div>
+      <p class="companion-note">Keep your SimoAI tab open. This window stays above your other apps.</p>
+    </dialog>
+    <script src="vendor/lucide.js"></script>
+    <script src="app.js" type="module"></script>
+  </body>
+</html>
