@@ -7,6 +7,8 @@ I asked an AI for a blue circle and got an office scene. SimoAI is my answer: it
 - **Mohamed ElOmari:** the idea of splitting jobs between tools, the choice of features, and testing on my own PC.
 - **OpenAI Codex:** wrote the code from my direction.
 
+**[Open the recorded demo](https://semo-el.github.io/SimoAI/)**: the real interface with answers saved from my PC. No AI runs on that page. `node scripts/build-demo.mjs` builds it from `public/` and `demo/`.
+
 [Watch it answer a real request, and see how it was built](https://semo-el.github.io/Portfolio_V6/#simoai).
 
 This copy holds the application code only. The AI models are separate downloads with their own licences. It was built for one Windows PC with a 16 GB graphics card, so the paths marked `YOUR_NAME` need changing before the setup scripts can run.
