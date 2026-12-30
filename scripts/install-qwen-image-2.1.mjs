@@ -1,0 +1,84 @@
+import { createWriteStream } from "node:fs";
+import { mkdir, rename, stat, unlink } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { pipeline } from "node:stream/promises";
+import { Readable } from "node:stream";
+
+const root = process.env.COMFYUI_SHARED_MODELS || join(process.env.LOCALAPPDATA || "", "Comfy-Desktop", "ComfyUI-Shared", "models");
+if (!root || !process.env.LOCALAPPDATA && !process.env.COMFYUI_SHARED_MODELS) throw new Error("Set LOCALAPPDATA or COMFYUI_SHARED_MODELS to your ComfyUI shared model directory.");
+
+const files = [
+  "diffusion_models/qwen_image_2.1_int8_convrot.safetensors",
+  "text_encoders/qwen3vl_8b_int8_convrot.safetensors",
+  "vae/qwen_image_2.1_vae_bf16.safetensors"
+];
+const requested = process.env.QWEN_IMAGE_FILES_ONLY?.split(",").map((file) => file.trim()).filter(Boolean);
+const selectedFiles = requested?.length ? files.filter((file) => requested.includes(file)) : files;
+if (requested?.length && selectedFiles.length !== requested.length) throw new Error("QWEN_IMAGE_FILES_ONLY contains an unknown model file.");
+
+for (const path of selectedFiles) await download(path);
+console.log("Qwen-Image 2.1 files installed.");
+
+async function download(path) {
+  const url = `https://huggingface.co/Comfy-Org/Qwen-Image-2.1/resolve/main/${path}`;
+  const target = join(root, ...path.split("/"));
+  const partial = `${target}.part`;
+  await mkdir(dirname(target), { recursive: true });
+  const head = await fetch(url, { method: "HEAD", redirect: "follow" });
+  if (!head.ok) throw new Error(`Could not inspect ${path}: HTTP ${head.status}`);
+  const expected = Number(head.headers.get("content-length"));
+  if (!Number.isSafeInteger(expected) || expected < 1) throw new Error(`Hugging Face did not report a valid size for ${path}.`);
+  try {
+    if ((await stat(target)).size === expected) {
+      console.log(`Already installed: ${path}`);
+      return;
+    }
+  } catch {}
+
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    let offset = 0;
+    try { offset = (await stat(partial)).size; } catch {}
+    if (offset > expected) { await unlink(partial); offset = 0; }
+    if (offset === expected) {
+      await rename(partial, target);
+      console.log(`Verified and installed: ${path}`);
+      return;
+    }
+
+    const response = await fetch(url, {
+      headers: offset ? { Range: `bytes=${offset}-` } : {},
+      redirect: "follow"
+    });
+    if (offset && response.status !== 206) {
+      await response.body?.cancel();
+      await unlink(partial).catch(() => {});
+      offset = 0;
+      continue;
+    }
+    if (!(response.ok || response.status === 206) || !response.body) throw new Error(`Download failed for ${path}: HTTP ${response.status}`);
+
+    let received = offset;
+    let lastReport = Date.now();
+    const progress = new TransformStream({
+      transform(chunk, controller) {
+        received += chunk.byteLength;
+        if (Date.now() - lastReport >= 5000) {
+          console.log(`${path}: ${(received / 1e9).toFixed(2)} / ${(expected / 1e9).toFixed(2)} GB`);
+          lastReport = Date.now();
+        }
+        controller.enqueue(chunk);
+      }
+    });
+    try {
+      await pipeline(Readable.fromWeb(response.body.pipeThrough(progress)), createWriteStream(partial, { flags: offset ? "a" : "w" }));
+      const actual = (await stat(partial)).size;
+      if (actual !== expected) throw new Error(`Downloaded ${actual} of ${expected} bytes.`);
+      await rename(partial, target);
+      console.log(`Installed: ${path} (${(expected / 1e9).toFixed(2)} GB)`);
+      return;
+    } catch (error) {
+      console.error(`${path}: attempt ${attempt}/4 stopped at ${(received / 1e9).toFixed(2)} GB: ${error.message}`);
+      if (attempt === 4) throw error;
+    }
+  }
+}

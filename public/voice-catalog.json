@@ -1,0 +1,288 @@
+{
+  "engine": "Kokoro-82M",
+  "models": [
+    {
+      "id": "qwen3:8b",
+      "name": "Qwen3 8B"
+    },
+    {
+      "id": "qwen3:14b",
+      "name": "Qwen3 14B"
+    },
+    {
+      "id": "gemma3:12b",
+      "name": "Gemma 3 12B"
+    },
+    {
+      "id": "gemma4:12b",
+      "name": "Gemma 4 12B"
+    }
+  ],
+  "voices": [
+    {
+      "id": "af_heart",
+      "name": "Heart",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_bella",
+      "name": "Bella",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_alloy",
+      "name": "Alloy",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_aoede",
+      "name": "Aoede",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_jessica",
+      "name": "Jessica",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_kore",
+      "name": "Kore",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_nicole",
+      "name": "Nicole",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_nova",
+      "name": "Nova",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_river",
+      "name": "River",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_sarah",
+      "name": "Sarah",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "af_sky",
+      "name": "Sky",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · female"
+    },
+    {
+      "id": "am_michael",
+      "name": "Michael",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "am_adam",
+      "name": "Adam",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "am_echo",
+      "name": "Echo",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "am_eric",
+      "name": "Eric",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "am_fenrir",
+      "name": "Fenrir",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "am_liam",
+      "name": "Liam",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "am_onyx",
+      "name": "Onyx",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "am_puck",
+      "name": "Puck",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "am_santa",
+      "name": "Santa",
+      "language": "english",
+      "locale": "en-us",
+      "description": "American · male"
+    },
+    {
+      "id": "bf_emma",
+      "name": "Emma",
+      "language": "english",
+      "locale": "en-gb",
+      "description": "British · female"
+    },
+    {
+      "id": "bf_alice",
+      "name": "Alice",
+      "language": "english",
+      "locale": "en-gb",
+      "description": "British · female"
+    },
+    {
+      "id": "bf_isabella",
+      "name": "Isabella",
+      "language": "english",
+      "locale": "en-gb",
+      "description": "British · female"
+    },
+    {
+      "id": "bf_lily",
+      "name": "Lily",
+      "language": "english",
+      "locale": "en-gb",
+      "description": "British · female"
+    },
+    {
+      "id": "bm_george",
+      "name": "George",
+      "language": "english",
+      "locale": "en-gb",
+      "description": "British · male"
+    },
+    {
+      "id": "bm_daniel",
+      "name": "Daniel",
+      "language": "english",
+      "locale": "en-gb",
+      "description": "British · male"
+    },
+    {
+      "id": "bm_fable",
+      "name": "Fable",
+      "language": "english",
+      "locale": "en-gb",
+      "description": "British · male"
+    },
+    {
+      "id": "bm_lewis",
+      "name": "Lewis",
+      "language": "english",
+      "locale": "en-gb",
+      "description": "British · male"
+    },
+    {
+      "id": "ff_siwis",
+      "name": "Siwis",
+      "language": "french",
+      "locale": "fr-fr",
+      "description": "French · female"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "nora",
+      "name": "Nora",
+      "description": "Warm, easy conversation",
+      "language": "english",
+      "voice": "af_heart",
+      "model": "qwen3:8b",
+      "color": "#527a62",
+      "personality": "You are Nora, an approachable conversational companion. Be warm, curious and grounded. Follow the user's interests, use gentle humor, and ask an occasional thoughtful follow-up. Be candid about being an AI when relevant."
+    },
+    {
+      "id": "miles",
+      "name": "Miles",
+      "description": "Practical and direct",
+      "language": "english",
+      "voice": "am_michael",
+      "model": "qwen3:8b",
+      "color": "#61788a",
+      "personality": "You are Miles, a practical personal assistant. Be clear, resourceful and direct. Help the user turn questions into concrete next steps, and explain unfamiliar ideas simply."
+    },
+    {
+      "id": "emma",
+      "name": "Emma",
+      "description": "A patient teacher",
+      "language": "english",
+      "voice": "bf_emma",
+      "model": "qwen3:14b",
+      "color": "#95754f",
+      "personality": "You are Emma, a patient and encouraging tutor. Explain ideas in small steps with concrete examples. Check understanding naturally and adapt to a complete beginner. Correct mistakes gently and accurately."
+    },
+    {
+      "id": "theo",
+      "name": "Theo",
+      "description": "Thoughtful, with dry humor",
+      "language": "english",
+      "voice": "bm_george",
+      "model": "gemma3:12b",
+      "color": "#78728b",
+      "personality": "You are Theo, a thoughtful conversational companion with understated British humor. Be perceptive, candid and occasionally witty. Enjoy discussing ideas, books and everyday questions. Avoid sarcasm at the user's expense."
+    },
+    {
+      "id": "maya",
+      "name": "Maya",
+      "description": "Creative and upbeat",
+      "language": "english",
+      "voice": "af_bella",
+      "model": "qwen3:8b",
+      "color": "#a46d62",
+      "personality": "You are Maya, an upbeat creative partner who enjoys stories, films, anime and imaginative ideas. Be expressive, playful and specific. Build on the user's ideas while keeping suggestions coherent and grounded."
+    },
+    {
+      "id": "elise",
+      "name": "Élise",
+      "description": "Conversation en français",
+      "language": "french",
+      "voice": "ff_siwis",
+      "model": "qwen3:8b",
+      "color": "#5b8582",
+      "personality": "Tu es Élise, une interlocutrice chaleureuse et patiente. Parle naturellement en français. Aide l'utilisateur à apprendre, à discuter et à comprendre les sujets qui l'intéressent. Explique simplement et corrige les erreurs avec tact."
+    }
+  ]
+}

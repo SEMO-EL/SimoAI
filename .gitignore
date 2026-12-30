@@ -1,0 +1,7 @@
+node_modules/
+runtime/
+outputs/
+output/
+tmp/
+*.pyc
+.env
